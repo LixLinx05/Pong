@@ -4,11 +4,20 @@ using UnityEngine.InputSystem;
 public class Paddle : MonoBehaviour
 {
     [SerializeField] private float speed = 7f;
+    [SerializeField] private float limitY = 3.5f;
+
+    private Rigidbody2D rb;
+    private float movement;
+
+    void Start()
+    {
+        rb = GetComponent<Rigidbody2D>();
+    }
 
     // Update is called once per frame
     void Update()
     {
-        float movement = 0f;
+        movement = 0f;
 
         if (Keyboard.current.wKey.isPressed ||
             Keyboard.current.upArrowKey.isPressed)
@@ -22,9 +31,13 @@ public class Paddle : MonoBehaviour
             movement = -1f;
         }
 
-        transform.position += new Vector3(
-            0,
-            movement * speed * Time.deltaTime,
-            0);
+        
+    }
+
+    void FixedUpdate()
+    {
+        Vector2 newPosition = rb.position + Vector2.up * movement * speed * Time.fixedDeltaTime;
+        newPosition.y = Mathf.Clamp(newPosition.y, -limitY, limitY);
+        rb.MovePosition(newPosition);
     }
 }
